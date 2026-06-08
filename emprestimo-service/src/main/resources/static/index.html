@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Empréstimo</title>
+</head>
+<body>
+
+<h1>Sistema de Biblioteca</h1>
+
+<h2>Fazer Empréstimo</h2>
+
+<form id="formEmprestimo">
+    <input type="number" id="leitorId" placeholder="ID Leitor" required>
+    <input type="number" id="exemplarId" placeholder="ID Exemplar" required>
+
+    <button type="submit">Emprestar</button>
+</form>
+
+<hr>
+
+<button onclick="listarEmprestimos()">Listar Empréstimos</button>
+
+<ul id="lista"></ul>
+
+<script>
+
+const BASE_URL = "http://localhost:8083/emprestimos"; 
+
+
+document.getElementById("formEmprestimo").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const data = {
+        leitorId: document.getElementById("leitorId").value,
+        exemplarId: document.getElementById("exemplarId").value
+    };
+
+    const res = await fetch(BASE_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    });
+
+    if (res.ok) {
+        alert("Empréstimo criado!");
+        listarEmprestimos();
+    } else {
+        alert("Erro ao criar empréstimo");
+    }
+});
+
+async function listarEmprestimos() {
+    const res = await fetch(BASE_URL);
+    const data = await res.json();
+
+    const ul = document.getElementById("lista");
+    ul.innerHTML = "";
+
+    data.forEach(e => {
+        const li = document.createElement("li");
+        li.innerText = `Leitor ${e.leitorId} → Exemplar ${e.exemplarId}`;
+        ul.appendChild(li);
+    });
+}
+
+</script>
+
+</body>
+</html>
